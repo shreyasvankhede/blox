@@ -86,7 +86,7 @@ def main():
     ap.add_argument("script", nargs="?"); ap.add_argument("--out", default=".")
     ap.add_argument("--voice", default="am_michael"); ap.add_argument("--speed", type=float, default=1.12)
     ap.add_argument("--gap", type=float, default=0.3, help="pause between lines (s); references use ~0.15-0.32 s between sentences in total (see references/evidence.md, decision D5)")
-    ap.add_argument("--chunk", type=int, default=3, choices=[1, 2, 3], help="max words per caption chunk (default 3 = original; 6 of 9 reference videos show 1-2)")
+    ap.add_argument("--chunk", type=int, default=3, choices=[1, 2, 3], help="max words per caption chunk (default 3 = original; 7 of 11 reference videos show 1-2)")
     ap.add_argument("--names", default=""); ap.add_argument("--model-dir", default=os.path.expanduser("~/.cache/kokoro"))
     ap.add_argument("--whisper", default="base.en"); ap.add_argument("--list-voices", action="store_true")
     a = ap.parse_args()

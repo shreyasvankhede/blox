@@ -32,3 +32,6 @@ Open `PROMPT.md`, fill in your idea, and paste it into Claude.
 - Turn captions on or off with the `ShowCaptions` attribute on Workspace.
 - Re-record one part with `CineStartAt` (seconds) without changing anything else.
 - Set **Lighting → Technology → Future** by hand. Claude can't change it.
+
+## About this version
+This copy was refined with measurements from 11 million-view Roblox story Shorts. See `CHANGELOG.md` (what changed and why), `references/evidence.md` (the numbers), and `references/creator-profile.md` (your choices on the five rules the evidence contradicts). After the voiceover step run `python scripts/check_pacing.py vo_timing.json`.

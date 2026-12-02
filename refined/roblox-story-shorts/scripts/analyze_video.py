@@ -18,6 +18,7 @@ import numpy as np
 import cv2
 
 FPS = 30
+CORR_MAX = 0.65  # structural correlation between consecutive frames must fall below this for a cut
 W, H = 135, 240
 
 
@@ -42,31 +43,35 @@ def hist3(rgb):
 
 
 def analyze_frames(path):
-    rows, prev_g, prev_h, prev_small = [], None, None, None
+    rows, prev_g, prev_h, prev_small, prev_z = [], None, None, None, None
     for i, f in enumerate(decode(path)):
         g = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)
         hsv = cv2.cvtColor(f, cv2.COLOR_RGB2HSV)
         h = hist3(f)
         small = cv2.resize(g, (68, 120), interpolation=cv2.INTER_AREA)
+        zt = cv2.resize(g, (24, 42), interpolation=cv2.INTER_AREA).astype(np.float32)
+        z = (zt - zt.mean()) / (zt.std() + 1e-6)
         if prev_g is None:
-            d_pix = d_hist = flow = 0.0
+            d_pix = d_hist = flow = 0.0; corr = 1.0
         else:
             d_pix = float(np.abs(g.astype(np.int16) - prev_g.astype(np.int16)).mean())
             d_hist = float(0.5 * np.abs(h - prev_h).sum())
+            corr = float((z * prev_z).mean())
             fl = cv2.calcOpticalFlowFarneback(prev_small, small, None, 0.5, 2, 15, 2, 5, 1.1, 0)
             flow = float(np.sqrt((fl ** 2).sum(-1)).mean())
-        rows.append([i, round(i / FPS, 4), float(g.mean()), float(hsv[..., 1].mean()), d_pix, d_hist, flow])
-        prev_g, prev_h, prev_small = g, h, small
+        rows.append([i, round(i / FPS, 4), float(g.mean()), float(hsv[..., 1].mean()), d_pix, d_hist, flow, corr])
+        prev_g, prev_h, prev_small, prev_z = g, h, small, z
     return rows
 
 
 def detect_cuts(rows):
-    d_pix = np.array([r[4] for r in rows]); d_hist = np.array([r[5] for r in rows])
+    d_pix = np.array([r[4] for r in rows]); d_hist = np.array([r[5] for r in rows]); corr = np.array([r[7] for r in rows])
     cuts = []
     for i in range(2, len(rows)):
         med = np.median(d_pix[max(0, i - 12):i]) if i > 1 else 0
         spike = d_pix[i] >= 22 and d_pix[i] >= 3.5 * max(med, 1.0)
-        if d_hist[i] >= 0.38 or spike:
+        # strobing party/flash lights change colour but not structure; a real cut also drops the structural correlation
+        if (d_hist[i] >= 0.38 or spike) and corr[i] < CORR_MAX:
             if not cuts or i - cuts[-1] > 4:
                 cuts.append(i)
             elif d_pix[i] > d_pix[cuts[-1]]:
@@ -140,16 +145,16 @@ def sheet(path, times, out, cols, labels=True):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("video"); ap.add_argument("outdir"); ap.add_argument("--whisper-model", default="base.en")
+    ap.add_argument("video"); ap.add_argument("outdir"); ap.add_argument("--whisper-model", default="base.en"); ap.add_argument("--reuse-audio", help="summary.json whose audio block to reuse")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
     rows = analyze_frames(a.video)
     cuts = detect_cuts(rows)
     cutset = set(cuts)
     with open(os.path.join(a.outdir, "frames.csv"), "w", newline="") as f:
-        wr = csv.writer(f); wr.writerow(["frame", "t", "luma", "sat", "d_pix", "d_hist", "flow", "is_cut"])
+        wr = csv.writer(f); wr.writerow(["frame", "t", "luma", "sat", "d_pix", "d_hist", "flow", "corr", "is_cut"])
         for r in rows:
-            wr.writerow([r[0], r[1], round(r[2], 2), round(r[3], 2), round(r[4], 3), round(r[5], 4), round(r[6], 3),
+            wr.writerow([r[0], r[1], round(r[2], 2), round(r[3], 2), round(r[4], 3), round(r[5], 4), round(r[6], 3), round(r[7], 3),
                          int(r[0] in cutset)])
     dur = len(rows) / FPS
     starts = [0] + cuts
@@ -168,7 +173,7 @@ def main():
          "frac_frames_static_flow_lt_0.15": round(float((flows < 0.15).mean()), 3),
          "luma_first_frame": round(float(luma[0]), 1), "luma_last_frame": round(float(luma[-1]), 1),
          "fade_from_black_start": bool(luma[0] < 20), "fade_to_black_end": bool(luma[-1] < 20),
-         "audio": audio_stats(a.video, a.outdir, a.whisper_model)}
+         "audio": (json.load(open(a.reuse_audio))["audio"] if a.reuse_audio else audio_stats(a.video, a.outdir, a.whisper_model))}
     json.dump(s, open(os.path.join(a.outdir, "summary.json"), "w"), indent=1, ensure_ascii=False)
     sheet(a.video, [i / 4 for i in range(12)], os.path.join(a.outdir, "sheet_hook.png"), 6)
     ct = [min(c / FPS + 0.07, dur - 0.05) for c in starts]

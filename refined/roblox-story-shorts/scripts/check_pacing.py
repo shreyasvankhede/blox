@@ -5,20 +5,20 @@ Usage: python check_pacing.py vo_timing.json [--json]
 Input is the vo_timing.json written by voiceover.py: [{text, start, end, words: [[word, s, e], ...]}, ...]
 (a Whisper transcript converted to the same shape also works, one entry per sentence).
 
-Reference ranges come from 9 million-view Roblox story Shorts measured at 30 fps / Whisper word times
+Reference ranges come from 11 million-view Roblox story Shorts measured at 30 fps / Whisper word times
 (see references/evidence.md). They describe what those videos did; there is NO control group, so a value
 outside the range is a prompt to look, not proof of a problem. Word times are good to about +-0.1 s.
 """
 import json, re, statistics, sys
 
 REF = {  # metric: (low, high, note)
-    "duration_s":            (29.8, 64.2, "9 videos, median 52 s"),
+    "duration_s":            (29.8, 64.2, "11 videos, median 55 s"),
     "words":                 (136, 294, "median 224"),
-    "wpm":                   (232, 275, "speech span only; skill default (~145 wpm) is far below"),
+    "wpm":                   (216, 275, "speech span only; median 260; skill default (~145 wpm) is far below"),
     "words_per_sentence":    (5, 12, "median of per-video medians"),
     "median_sentence_gap_s": (0.15, 0.32, "skill default adds 0.30 + 0.12 = 0.42"),
     "dead_air_pct":          (1.7, 19.2, "share of runtime in gaps > 0.25 s; median 7.9"),
-    "first_sentence_end_s":  (1.3, 4.4, "premise stated by then in 9/9"),
+    "first_sentence_end_s":  (1.2, 4.3, "premise stated by then in 11/11; median 2.5"),
     "tail_after_last_word_s": (0.0, 1.3, "median 0.1 s: videos stop almost on the last word"),
 }
 
@@ -45,8 +45,8 @@ def metrics(lines):
         "dead_air_pct": round(sum(big) / dur_voice * 100, 1),
         "first_sentence_end_s": round(first_end, 1),
         "tail_after_last_word_s": 0.0,  # set by the cinematic's END_T; voice file itself ends on the last word
-        "suggested_shots": f"{int(dur_voice * 0.72)}-{int(dur_voice * 1.41)} (7-14 cuts per 10 s)",
-        "first_shot_len_s": "<= 1.3 s (8 of 9 references; median 0.77 s)",
+        "suggested_shots": f"{int(dur_voice * 0.69)}-{int(dur_voice * 1.32)} (6.9-13.2 cuts per 10 s)",
+        "first_shot_len_s": "<= 1.3 s (10 of 11 references; median 0.77 s)",
     }
 
 

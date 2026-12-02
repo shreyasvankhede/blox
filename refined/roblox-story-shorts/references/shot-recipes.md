@@ -5,7 +5,7 @@ All recipes use the template's helpers: `camPath(p0, p1, look0, look1, u)`, `smo
 A shot is `shot(t0, enter, update)`. `update(t, lt, d)` gets the global time, the local time and the shot length.
 
 ## Hook: aerial establishing (0 to 2 s)
-*[D2 pending]* The four Shape-A references hold the aerial for only ~0.6-1.0 s and then cut to a character or the first gag; the 2 s here is the original value.
+*[D2 pending]* The five Shape-A references hold the aerial for only ~0.6-1.2 s and then cut to a character or the first gag; the 2 s here is the original value.
 Several townsfolk walk with their devices visible. The camera descends from high and wide toward the street.
 ```lua
 cam.CFrame = camPath(V(-105,62,72), V(-52,22,30), V(-16,4,0), V(-14,5,0), smooth(lt/d))
@@ -67,10 +67,10 @@ The giver's device drops (`9` → `8`) with a small sparkle. A neon orb with a T
 The pair sit together (sit animation) facing the scenery. The camera starts close behind them and pulls back and up into a wide shot while ClockTime drifts toward sunset. Hold the last frame.
 
 ## Hook: whip-in (0 to ~0.4 s) - observed, untested here
-Four references (v03, v04, v09, v11) start on a motion-blurred frame that resolves onto the main character within ~0.4 s while the first word is already spoken. Idea to try in the template: tween a `BlurEffect` size from ~24 to 0 over 0.4 s while the camera pushes in 3-5 studs. Not tested in Studio; verify the blur does not persist into the recorded take.
+Five references (v03, v04, v09, v10, v11) start on a motion-blurred frame that resolves onto the main character within ~0.4 s while the first word is already spoken. Idea to try in the template: tween a `BlurEffect` size from ~24 to 0 over 0.4 s while the camera pushes in 3-5 studs. Not tested in Studio; verify the blur does not persist into the recorded take.
 
 ## Signature visual by 3 s
-Put the device, monster or power effect on screen by ~3 s (8 of 9 references). Example timings: marked hand glowing at 1.3 s, skull on grass at 0.8 s, translucent "phase" body at 1.8 s, shocked face + shouted word at 2.4 s.
+Put the device, monster or power effect on screen by ~3 s (10 of 11 references). Example timings: marked hand glowing at 1.3 s, skull on grass at 0.8 s, translucent "phase" body at 1.8 s, shocked face + shouted word at 2.4 s.
 
 ## Running-gag callback (Shape A endings)
 Use the same sound-word or line in the hook (~2-3 s), near the middle (~40 %) and in the last line (~93 %), each time with an exaggerated reaction face and the word in caps in the caption. In a counter story, change the counter on screen and repeat the counter line at the end.
@@ -82,4 +82,4 @@ Last shot = the first shot (same aerial, same caption word) and end the narratio
 Short sentences about what the characters do *not* say or answer, with close shots on faces (one reference, v11: a car ride where nobody speaks, 21.7-33.2 s, told in 8 short sentences). That video also had the longest sentence gaps of the set (median 0.31 s vs 0.22 s overall), so slower gaps are a tool for this beat only.
 
 ## Counter device
-A visible number or dots over the head that changes on screen and is called out in the narration ("Two left."). Reuse the template's `setLives`/tag pop, and keep the number readable in close-ups.
+A visible number or dots over the head that changes on screen and is called out in the narration. Reuse the template's `setLives`/tag pop, and keep the number readable in close-ups.

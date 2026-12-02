@@ -4,9 +4,9 @@ All recipes use the template's helpers: `camPath(p0, p1, look0, look1, u)`, `smo
 
 A shot is `shot(t0, enter, update)`. `update(t, lt, d)` gets the global time, the local time and the shot length.
 
-## Hook: aerial establishing (0 to 2 s)
-*[D2 pending]* The five Shape-A references hold the aerial for only ~0.6-1.2 s and then cut to a character or the first gag; the 2 s here is the original value.
-Several townsfolk walk with their devices visible. The camera descends from high and wide toward the street.
+## Hook: aerial establishing (0 to ~1 s)
+Shape A: hold the aerial only ~0.6-1.2 s (five references), then cut to a character or the first gag.
+Several townsfolk walk with their devices already visible. The camera descends from high and wide toward the street, and the narration is already speaking the premise.
 ```lua
 cam.CFrame = camPath(V(-105,62,72), V(-52,22,30), V(-16,4,0), V(-14,5,0), smooth(lt/d))
 ```
@@ -66,7 +66,7 @@ The giver's device drops (`9` → `8`) with a small sparkle. A neon orb with a T
 ## Ending
 The pair sit together (sit animation) facing the scenery. The camera starts close behind them and pulls back and up into a wide shot while ClockTime drifts toward sunset. Hold the last frame.
 
-## Hook: whip-in (0 to ~0.4 s) - observed, untested here
+## Hook: whip-in (0 to ~0.4 s) - Shape B default; observed, untested in Studio
 Five references (v03, v04, v09, v10, v11) start on a motion-blurred frame that resolves onto the main character within ~0.4 s while the first word is already spoken. Idea to try in the template: tween a `BlurEffect` size from ~24 to 0 over 0.4 s while the camera pushes in 3-5 studs. Not tested in Studio; verify the blur does not persist into the recorded take.
 
 ## Signature visual by 3 s

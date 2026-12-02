@@ -71,7 +71,7 @@ idle 507766388 · walk 913402848 · run 913376220 · jump 507765000 · fall 5077
 - Install into a venv on Python 3.10-3.12. Very new Python versions may lack onnxruntime wheels.
 - `faster-whisper` can crash in `decode_audio` ("open() got an unexpected keyword argument 'metadata_errors'") with newer PyAV. `voiceover.py` avoids this by passing a 16 kHz numpy array instead of a file path.
 - Kokoro adds a little silence around each line. The script trims it and inserts its own pauses (`--gap`, plus extra after full stops), so line starts are exact and the word timings come from Whisper.
-- Too long or too slow? Raise `--speed` (1.12 default) or shorten lines rather than shrinking the gaps. Shots need the pauses to breathe.
+- Too slow? The target is ~250 words per minute (216-275 in the references). `--speed` defaults to 1.45, an untested estimate: run `scripts/check_pacing.py vo_timing.json`, then raise or lower `--speed` or shorten sentences until it is in range. Keep the ~0.2 s sentence gap.
 
 ## Audio sync
 

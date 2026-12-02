@@ -18,7 +18,7 @@ local START_AT = workspace:GetAttribute("CineStartAt") or 0
 local SHOW_CAPS = workspace:GetAttribute("ShowCaptions"); if SHOW_CAPS == nil then SHOW_CAPS = true end
 local COUNTDOWN = workspace:GetAttribute("Countdown") or 3
 local SNOWFALL = workspace:GetAttribute("Snowfall"); if SNOWFALL == nil then SNOWFALL = true end
-local END_T = 51.0 -- set to voiceover length + ~0.8
+local END_T = 51.0 -- set to voiceover length + ~0.2 (references stop 0-1.3 s after the last word, median 0.1 s)
 
 local Kit = require(game.ReplicatedStorage:WaitForChild("CastKit"))
 local castF = workspace:WaitForChild("Cast")

@@ -34,4 +34,4 @@ Open `PROMPT.md`, fill in your idea, and paste it into Claude.
 - Set **Lighting → Technology → Future** by hand. Claude can't change it.
 
 ## About this version
-This copy was refined with measurements from 11 million-view Roblox story Shorts. See `CHANGELOG.md` (what changed and why), `references/evidence.md` (the numbers), and `references/creator-profile.md` (your choices on the five rules the evidence contradicts). After the voiceover step run `python scripts/check_pacing.py vo_timing.json`.
+This copy was refined with measurements from 11 million-view Roblox story Shorts. See `CHANGELOG.md` (what changed and why), `references/evidence.md` (the numbers) and `references/creator-profile.md` (your details). After the voiceover step run `python scripts/check_pacing.py vo_timing.json`.

@@ -18,8 +18,8 @@ def narration(path):
     return [l.replace("*", "") for l in raw], marked
 
 
-def caption_chunks(timing, names=(), marked=None, max_words=3):
-    """1-3 word caption chunks (max_words, default 3 = original behaviour); keywords (marked, or guessed if nothing is marked) and names in CAPS."""
+def caption_chunks(timing, names=(), marked=None, max_words=2):
+    """1-3 word caption chunks (max_words, default 2: 7 of 11 reference videos show 1-2 words); keywords (marked, or guessed if nothing is marked) and names in CAPS."""
     names = {n.lower() for n in names}
     use_marks = bool(marked) and any(marked)
     caps = []
@@ -44,7 +44,7 @@ def caption_chunks(timing, names=(), marked=None, max_words=3):
     return caps
 
 
-def write_outputs(out_dir, timing, names=(), marked=None, max_words=3):
+def write_outputs(out_dir, timing, names=(), marked=None, max_words=2):
     json.dump(timing, open(os.path.join(out_dir, "vo_timing.json"), "w", encoding="utf-8"), indent=1)
     caps = caption_chunks(timing, names, marked, max_words)
     lua = "return {\n" + ",\n".join(f'\t{{{t}, "{s}"}}' for t, s in caps) + ",\n}\n"
